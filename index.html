@@ -1311,10 +1311,319 @@
       .dd-row { grid-template-columns: 1fr 220px; }
     }
 
-    @media (max-width: 760px) {
-      .options-grid, .tf-grid { grid-template-columns: 1fr; }
-      .dd-row { grid-template-columns: 1fr; }
-      .footer-brand { display: none; }
+    @media (max-width: 768px) {
+      html, body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        width: 100%;
+        overflow: visible;
+      }
+
+      /* Header gọn 2 hàng trên điện thoại */
+      .header {
+        padding: 8px 12px;
+        grid-template-columns: 1fr auto;
+        row-gap: 8px;
+        column-gap: 10px;
+      }
+
+      .student-info {
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+      }
+
+      .student-name {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .student-id {
+        font-size: 12px;
+      }
+
+      .timer-wrap {
+        align-items: flex-end;
+      }
+
+      .timer-box {
+        font-size: 20px;
+        letter-spacing: 1.5px;
+        padding: 5px 12px;
+        min-width: 94px;
+      }
+
+      .timer-box.review-score {
+        font-size: 13px;
+        padding: 6px 10px;
+        min-width: auto;
+      }
+
+      .header-right {
+        grid-column: 1 / -1;
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #eef1f5;
+      }
+
+      .header-actions-row {
+        gap: 6px;
+      }
+
+      .btn-submit {
+        padding: 7px 12px;
+        font-size: 12.5px;
+        gap: 6px;
+      }
+
+      .flag-checkbox {
+        font-size: 13px;
+      }
+
+      /* Nội dung câu hỏi cuộn dọc tự nhiên */
+      .main {
+        flex: 1 0 auto;
+        overflow-y: visible;
+        padding: 12px 10px 16px;
+      }
+
+      .question-container {
+        padding: 14px 12px 18px;
+        min-height: auto;
+        border-radius: 8px;
+      }
+
+      .question-header {
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+      }
+
+      .question-title-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .question-text {
+        font-size: 15.5px;
+        line-height: 1.5;
+      }
+
+      .review-status-pill {
+        font-size: 12px;
+        padding: 4px 10px;
+      }
+
+      .info-badge {
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+
+      /* Lưới 2x2 chuyển thành 1 cột dọc */
+      .options-grid,
+      .tf-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .option-row {
+        gap: 8px;
+      }
+
+      .option-letter {
+        font-size: 15px;
+        width: 20px;
+      }
+
+      .option-card {
+        padding: 12px;
+        min-height: 54px;
+        gap: 10px;
+        flex-wrap: wrap;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .option-content {
+        flex: 1;
+        min-width: 0;
+        font-size: 14.5px;
+      }
+
+      .review-tag {
+        padding-left: 0;
+        font-size: 11.5px;
+      }
+
+      /* Đúng / Sai */
+      .tf-card {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .tf-statement {
+        font-size: 14px;
+      }
+
+      .tf-buttons {
+        gap: 8px;
+      }
+
+      .tf-btn {
+        padding: 9px 10px;
+        font-size: 14px;
+        touch-action: manipulation;
+      }
+
+      /* Kéo thả điền từ xếp dọc, tối ưu cảm ứng */
+      .dd-instructions {
+        font-size: 13px;
+      }
+
+      .word-bank {
+        padding: 10px;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .word-chip {
+        padding: 8px 12px;
+        font-size: 13.5px;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .dd-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .dd-prompt-box {
+        padding: 11px 12px;
+        font-size: 14px;
+      }
+
+      .dd-dropzone {
+        min-height: 48px;
+        padding: 10px 12px;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .dd-remove-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+      }
+
+      /* Footer cố định gọn ở đáy màn hình */
+      .footer {
+        position: sticky;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+        z-index: 20;
+      }
+
+      .footer-brand {
+        display: none;
+      }
+
+      .footer-nav {
+        width: 100%;
+        padding: 0;
+        gap: 8px;
+        justify-content: space-between;
+      }
+
+      .page-dots {
+        display: none;
+      }
+
+      .btn-menu-circle {
+        width: 38px;
+        height: 38px;
+      }
+
+      .btn-prev,
+      .btn-next {
+        flex: 1;
+        padding: 9px 10px;
+        font-size: 13px;
+        text-align: center;
+        touch-action: manipulation;
+      }
+
+      .footer-tools {
+        width: 100%;
+        padding-right: 0;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .btn-tool {
+        flex: 1;
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+
+      /* Modals trên điện thoại */
+      .modal-body {
+        padding: 14px;
+        max-height: 75dvh;
+        overflow-y: auto;
+      }
+
+      .modal-footer {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+      }
+
+      .nav-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+
+      .summary-stats {
+        gap: 8px;
+      }
+
+      .stat-card {
+        padding: 10px 6px;
+      }
+
+      .stat-value {
+        font-size: 19px;
+      }
+
+      .score-big {
+        font-size: 36px;
+      }
     }
   </style>
 </head>
