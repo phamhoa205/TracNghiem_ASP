@@ -1,0 +1,2788 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài Kiểm Tra Tuần 6 - Công nghệ ASP.NET</title>
+  <style>
+    :root {
+      --bg-page: #f0f2f5;
+      --bg-card: #ffffff;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --border-light: #d1d5db;
+      --primary-dark: #0d47a1;
+      --primary: #1a73e8;
+      --primary-btn: #1967d2;
+      --primary-soft: #e8f0fe;
+      --green: #1e8e3e;
+      --green-dark: #137333;
+      --green-soft: #e6f4ea;
+      --red: #d93025;
+      --red-soft: #fce8e6;
+      --amber: #f59e0b;
+      --amber-bg: #fff8e1;
+      --amber-border: #facc15;
+      --amber-text: #854d0e;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Roboto, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top diagonal stripe bar */
+    .top-stripe {
+      height: 7px;
+      width: 100%;
+      flex-shrink: 0;
+      background: repeating-linear-gradient(
+        135deg,
+        #1565c0 0px,
+        #1565c0 10px,
+        #ffffff 10px,
+        #ffffff 20px
+      );
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    /* Header */
+    .header {
+      background: #ffffff;
+      border-bottom: 1px solid #d8dee6;
+      padding: 10px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      z-index: 10;
+    }
+
+    .student-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #0d47a1;
+      border: 2px solid #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .student-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.3;
+    }
+
+    .student-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text-main);
+    }
+
+    .student-id {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Center LED Timer */
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .timer-box {
+      background: var(--primary-dark);
+      color: #ffffff;
+      padding: 6px 24px;
+      border-radius: 6px;
+      border: 2px solid #082f6e;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(13, 71, 161, 0.25);
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      text-shadow: 0 0 8px rgba(147, 197, 253, 0.65);
+      min-width: 150px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .timer-box.warning {
+      background: #b91c1c;
+      border-color: #7f1d1d;
+      animation: pulseWarn 1s infinite alternate;
+    }
+
+    .timer-box.review-score {
+      background: #137333;
+      border-color: #0b5323;
+      font-family: "Segoe UI", Roboto, sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      padding: 9px 20px;
+      text-shadow: none;
+    }
+
+    @keyframes pulseWarn {
+      from { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 4px rgba(220, 38, 38, 0.5); }
+      to { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 14px rgba(220, 38, 38, 0.9); }
+    }
+
+    /* Header Right */
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .header-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-submit {
+      background: var(--green);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 2px 5px rgba(30, 142, 62, 0.3);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-submit:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-submit:active {
+      transform: translateY(1px);
+    }
+
+    .btn-submit.secondary-blue {
+      background: var(--primary-btn);
+      box-shadow: 0 2px 5px rgba(25, 103, 210, 0.3);
+    }
+
+    .btn-submit.secondary-blue:hover {
+      background: var(--primary-dark);
+    }
+
+    .flag-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+
+    .flag-checkbox:hover {
+      background: #f3f4f6;
+    }
+
+    .flag-checkbox input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .flag-checkbox.flagged {
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 32px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .question-container {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--bg-card);
+      border: 1px solid #dde3ea;
+      border-radius: 10px;
+      padding: 24px 28px 28px;
+      box-shadow: var(--shadow-sm);
+      min-height: calc(100% - 4px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .question-header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #eef1f5;
+    }
+
+    .question-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .question-text {
+      font-size: 17.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .question-label {
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-right: 6px;
+    }
+
+    .review-status-pill {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .review-status-pill.correct {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid #86efac;
+    }
+
+    .review-status-pill.incorrect {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fca5a5;
+    }
+
+    .info-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 7px 14px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .info-badge .count-pill {
+      background: #fef08a;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      border: 1px solid #eab308;
+    }
+
+    .limit-toast {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--red);
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    /* Type 1 & 2: 2x2 Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 24px;
+      margin-top: 8px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .option-letter {
+      font-size: 17px;
+      font-weight: 800;
+      color: #1f2937;
+      width: 24px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .option-card {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 16px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+      user-select: none;
+      min-height: 76px;
+    }
+
+    .option-card:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #0b57d0;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    /* Review states for option cards */
+    .option-card.review-correct {
+      border-color: var(--green) !important;
+      background: var(--green-soft) !important;
+      color: #0d5c26 !important;
+      box-shadow: 0 0 0 1px var(--green) !important;
+    }
+
+    .option-card.review-wrong {
+      border-color: var(--red) !important;
+      background: var(--red-soft) !important;
+      color: #a50e0e !important;
+      box-shadow: 0 0 0 1px var(--red) !important;
+    }
+
+    .option-card.review-missed {
+      border-color: var(--green) !important;
+      background: #f0fdf4 !important;
+      color: #0d5c26 !important;
+      border-style: dashed !important;
+    }
+
+    .option-card.disabled {
+      cursor: default;
+    }
+
+    /* Custom Radio & Checkbox */
+    .custom-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #6b7280;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      transition: border-color 0.15s;
+    }
+
+    .option-card.selected .custom-radio {
+      border-color: var(--primary);
+    }
+
+    .option-card.selected .custom-radio::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .option-card.review-correct .custom-radio {
+      border-color: var(--green);
+    }
+    .option-card.review-correct .custom-radio::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .option-card.review-wrong .custom-radio {
+      border-color: var(--red);
+    }
+    .option-card.review-wrong .custom-radio::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .custom-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid #6b7280;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      transition: all 0.15s;
+    }
+
+    .option-card.selected .custom-checkbox {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .option-card.review-correct .custom-checkbox {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .option-card.review-wrong .custom-checkbox {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .option-card.review-missed .custom-checkbox {
+      border-color: var(--green);
+      color: var(--green);
+      background: #ffffff;
+    }
+
+    .option-content {
+      font-size: 15.5px;
+      line-height: 1.48;
+      word-break: break-word;
+    }
+
+    .review-tag {
+      margin-left: auto;
+      padding-left: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Type 3: True / False (2x2 grid) */
+    .tf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 22px;
+      margin-top: 6px;
+    }
+
+    .tf-card {
+      background: #f9fafb;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tf-card.review-correct {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .tf-card.review-wrong {
+      border-color: var(--red);
+      background: #fef2f2;
+    }
+
+    .tf-statement {
+      font-size: 14.8px;
+      line-height: 1.52;
+      color: var(--text-main);
+    }
+
+    .tf-num {
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-right: 4px;
+    }
+
+    .tf-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .tf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #e5e7eb;
+      color: #111827;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .tf-btn:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .tf-btn .tf-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #4b5563;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tf-btn.active {
+      background: var(--primary-btn);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .tf-btn.active .tf-dot {
+      border-color: #ffffff;
+      background: #ffffff;
+    }
+
+    .tf-btn.active .tf-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary-btn);
+    }
+
+    .tf-btn.review-correct-btn {
+      background: var(--green) !important;
+      border-color: var(--green-dark) !important;
+      color: #ffffff !important;
+    }
+
+    .tf-btn.review-correct-btn .tf-dot {
+      border-color: #ffffff;
+      background: #ffffff;
+    }
+
+    .tf-btn.review-correct-btn .tf-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .tf-btn.review-wrong-btn {
+      background: var(--red) !important;
+      border-color: #991b1b !important;
+      color: #ffffff !important;
+    }
+
+    .tf-btn.review-wrong-btn .tf-dot {
+      border-color: #ffffff;
+      background: #ffffff;
+    }
+
+    .tf-btn.review-wrong-btn .tf-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .tf-btn:disabled {
+      cursor: default;
+    }
+
+    .tf-review-note {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: -6px;
+    }
+
+    .tf-review-note.ok { color: var(--green-dark); }
+    .tf-review-note.err { color: var(--red); }
+
+    /* Type 4: Drag & Drop */
+    .dd-instructions {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      min-height: 62px;
+      align-items: center;
+    }
+
+    .word-chip {
+      padding: 8px 16px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: grab;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .word-chip:hover:not(.used):not(.disabled) {
+      background: #cbd5e1;
+      border-color: #64748b;
+    }
+
+    .word-chip.selected-chip {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.25);
+    }
+
+    .word-chip.used {
+      opacity: 0.38;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .word-chip.disabled {
+      cursor: default;
+    }
+
+    .dd-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dd-row {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .dd-prompt-box {
+      background: #f9fafb;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 15px;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+    }
+
+    .dd-blank-highlight {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2px solid #0d47a1;
+      text-align: center;
+      font-weight: 700;
+      color: #0d47a1;
+      margin: 0 3px;
+    }
+
+    .dd-dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 54px;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .dd-dropzone:hover:not(.disabled) {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+
+    .dd-dropzone.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: scale(1.01);
+    }
+
+    .dd-dropzone.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dd-dropzone.review-correct {
+      border-style: solid;
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .dd-dropzone.review-wrong {
+      border-style: solid;
+      border-color: var(--red);
+      background: var(--red-soft);
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .dd-placeholder {
+      color: #9ca3af;
+      font-size: 13.5px;
+      font-style: italic;
+      width: 100%;
+      text-align: center;
+    }
+
+    .dd-filled-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .dd-dropzone.review-correct .dd-filled-text {
+      color: var(--green-dark);
+    }
+
+    .dd-dropzone.review-wrong .dd-filled-text {
+      color: var(--red);
+      text-decoration: line-through;
+    }
+
+    .dd-correct-hint {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .dd-remove-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .dd-remove-btn:hover {
+      background: #b91c1c;
+      transform: scale(1.08);
+    }
+
+    /* Footer */
+    .footer {
+      background: #ffffff;
+      border-top: 1px solid #d8dee6;
+      height: 68px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.05);
+      z-index: 10;
+    }
+
+    .footer-brand {
+      background: var(--primary-dark);
+      color: #ffffff;
+      height: 100%;
+      padding: 0 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.3;
+      min-width: 225px;
+    }
+
+    .footer-brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .footer-brand-sub {
+      font-size: 12.5px;
+      color: #dbeafe;
+      font-weight: 500;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 14px;
+    }
+
+    .btn-menu-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary-btn);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(25, 103, 210, 0.3);
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-menu-circle:hover {
+      background: var(--primary-dark);
+    }
+
+    .page-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .q-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #374151;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+
+    .q-dot:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .q-dot.answered {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e40af;
+    }
+
+    .q-dot.flagged::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid #ffffff;
+    }
+
+    .q-dot.current {
+      width: 40px;
+      height: 40px;
+      font-size: 15px;
+      background: var(--primary-dark) !important;
+      border-color: var(--primary-dark) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(13, 71, 161, 0.35);
+    }
+
+    .q-dot.review-correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .q-dot.review-wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .q-dot.current.review-correct {
+      background: var(--green) !important;
+      border-color: var(--green-dark) !important;
+      color: #ffffff !important;
+    }
+
+    .q-dot.current.review-wrong {
+      background: var(--red) !important;
+      border-color: #991b1b !important;
+      color: #ffffff !important;
+    }
+
+    .btn-prev {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #374151;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary-btn);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(25, 103, 210, 0.28);
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .footer-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 16px;
+    }
+
+    .btn-tool {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #374151;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-tool:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-tool.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .btn-tool.reset-btn:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 580px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 15px 20px;
+      background: var(--primary-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .nav-grid .q-dot {
+      width: 100%;
+      height: 40px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .nav-grid .q-dot.current {
+      width: 100%;
+      height: 40px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: #4b5563;
+      padding-top: 12px;
+      border-top: 1px solid #eef1f5;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid #cbd5e1;
+      display: inline-block;
+    }
+
+    .legend-swatch.sw-current { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .legend-swatch.sw-answered { background: #dbeafe; border-color: #60a5fa; }
+    .legend-swatch.sw-unanswered { background: #f8fafc; border-color: #cbd5e1; }
+    .legend-swatch.sw-flagged { background: var(--amber); border-color: #d97706; border-radius: 50%; }
+    .legend-swatch.sw-correct { background: var(--green-soft); border-color: var(--green); }
+    .legend-swatch.sw-wrong { background: var(--red-soft); border-color: var(--red); }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-value.green { color: var(--green-dark); }
+    .stat-value.red { color: var(--red); }
+    .stat-value.amber { color: #b45309; }
+
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .score-hero {
+      text-align: center;
+      padding: 12px 0 8px;
+    }
+
+    .score-big {
+      font-size: 46px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+
+    .score-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .btn-modal {
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+
+    .btn-modal.cancel {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #374151;
+    }
+
+    .btn-modal.cancel:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-modal.confirm-green {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-modal.confirm-green:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-modal.confirm-blue {
+      background: var(--primary-btn);
+      color: #ffffff;
+    }
+
+    .btn-modal.confirm-blue:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Responsive fallback for smaller laptops */
+    @media (max-width: 980px) {
+      .main { padding: 14px 16px; }
+      .question-container { padding: 18px; }
+      .footer-brand { min-width: 175px; padding: 0 12px; }
+      .dd-row { grid-template-columns: 1fr 220px; }
+    }
+
+    @media (max-width: 760px) {
+      .options-grid, .tf-grid { grid-template-columns: 1fr; }
+      .dd-row { grid-template-columns: 1fr; }
+      .footer-brand { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Diagonal Stripe -->
+    <div class="top-stripe"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="student-info">
+        <div class="avatar">PH</div>
+        <div class="student-meta">
+          <div class="student-name">Phạm Minh Hòa</div>
+          <div class="student-id">dtc235180075</div>
+        </div>
+      </div>
+
+      <div class="timer-wrap">
+        <div id="timerBox" class="timer-box">25:00</div>
+      </div>
+
+      <div class="header-right">
+        <div class="header-actions-row">
+          <button id="btnViewSummary" class="btn-submit secondary-blue" style="display:none;" type="button">
+            <span>Kết quả</span>
+          </button>
+          <button id="btnSubmit" class="btn-submit" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+            <span id="btnSubmitText">NỘP BÀI</span>
+          </button>
+        </div>
+        <label id="flagLabel" class="flag-checkbox">
+          <input type="checkbox" id="flagCheckbox" />
+          <span>Xem lại câu này</span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Main Question Area -->
+    <main class="main">
+      <section class="question-container" id="questionContainer"></section>
+    </main>
+
+    <!-- Footer Navigation -->
+    <footer class="footer">
+      <div class="footer-brand">
+        <div class="footer-brand-title">BÀI KIỂM TRA TUẦN 6</div>
+        <div class="footer-brand-sub">Môn: Công nghệ ASP.NET</div>
+      </div>
+
+      <div class="footer-nav">
+        <button id="btnMenu" class="btn-menu-circle" type="button" title="Danh sách 26 câu hỏi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+
+        <div id="pageDots" class="page-dots"></div>
+
+        <button id="btnPrev" class="btn-prev" type="button">Câu trước</button>
+        <button id="btnNext" class="btn-next" type="button">Câu hỏi tiếp theo</button>
+      </div>
+
+      <div class="footer-tools">
+        <button id="btnShuffle" class="btn-tool" type="button" title="Bật/tắt chế độ trộn câu hỏi và đáp án">
+          <span>🔀 Trộn câu &amp; đáp án</span>
+        </button>
+        <button id="btnReset" class="btn-tool reset-btn" type="button" title="Làm lại bài thi từ đầu">
+          <span>↻ Làm lại</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Question List -->
+  <div id="navModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Danh sách câu hỏi (26 câu)</div>
+        <button class="modal-close" data-close="navModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="navGrid" class="nav-grid"></div>
+        <div id="navLegend" class="legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Submit Confirmation -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Xác nhận nộp bài</div>
+        <button class="modal-close" data-close="confirmModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:15px; color:#374151; line-height:1.5;">
+          Bạn có chắc chắn muốn nộp bài kiểm tra ngay bây giờ không?
+        </p>
+        <div class="summary-stats">
+          <div class="stat-card">
+            <div id="confirmAnswered" class="stat-value green">0</div>
+            <div class="stat-label">Câu đã làm</div>
+          </div>
+          <div class="stat-card">
+            <div id="confirmUnanswered" class="stat-value red">26</div>
+            <div class="stat-label">Câu chưa làm</div>
+          </div>
+          <div class="stat-card">
+            <div id="confirmFlagged" class="stat-value amber">0</div>
+            <div class="stat-label">Đánh dấu xem lại</div>
+          </div>
+        </div>
+        <p id="confirmWarning" style="font-size:13.5px; color:#b45309; font-weight:600;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal cancel" data-close="confirmModal" type="button">Tiếp tục làm bài</button>
+        <button id="btnConfirmSubmit" class="btn-modal confirm-green" type="button">Xác nhận nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Result Summary -->
+  <div id="resultModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Kết quả bài kiểm tra</div>
+        <button class="modal-close" data-close="resultModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="score-hero">
+          <div id="resultScore10" class="score-big">0.00 / 10</div>
+          <div id="resultScoreRaw" class="score-sub">Đúng 0 / 26 câu</div>
+        </div>
+        <div class="summary-stats">
+          <div class="stat-card">
+            <div id="resultCorrect" class="stat-value green">0</div>
+            <div class="stat-label">Câu đúng trọn vẹn</div>
+          </div>
+          <div class="stat-card">
+            <div id="resultWrong" class="stat-value red">0</div>
+            <div class="stat-label">Câu sai / thiếu</div>
+          </div>
+          <div class="stat-card">
+            <div id="resultTimeUsed" class="stat-value">00:00</div>
+            <div class="stat-label">Thời gian làm bài</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnResultReview" class="btn-modal confirm-blue" type="button">Xem lại bài làm</button>
+        <button id="btnResultRetry" class="btn-modal confirm-green" type="button">Làm lại bài thi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       DỮ LIỆU ĐẦY ĐỦ 26 CÂU HỎI & ĐÁP ÁN CHUẨN
+       ============================================================ */
+    const QUESTIONS = [
+      // PHẦN I: CHỌN 1 ĐÁP ÁN (14 câu)
+      {
+        id: 1,
+        type: "single",
+        question: "Entity Framework (EF) là gì?",
+        options: [
+          { key: "A", text: "Một ngôn ngữ lập trình mới nhất cho phát triển web." },
+          { key: "B", text: "Một Object-Relational Mapping (ORM)." },
+          { key: "C", text: "Một hệ điều hành được sử dụng trong các ứng dụng đám mây." },
+          { key: "D", text: "Một công cụ quản lý dự án phần mềm." }
+        ],
+        answer: "B"
+      },
+      {
+        id: 2,
+        type: "single",
+        question: "Trong các mô hình làm việc với Entity Framework Core, mô hình nào bắt đầu từ các lớp C# để tự động sinh ra cấu trúc cơ sở dữ liệu?",
+        options: [
+          { key: "A", text: "Database First." },
+          { key: "B", text: "Model First." },
+          { key: "C", text: "Code First." },
+          { key: "D", text: "Schema First." }
+        ],
+        answer: "C"
+      },
+      {
+        id: 3,
+        type: "single",
+        question: "Lớp nào trong Entity Framework Core đóng vai trò là lớp trung tâm, đại diện cho một phiên làm việc với cơ sở dữ liệu và là \"cửa sổ\" để ứng dụng giao tiếp với cơ sở dữ liệu?",
+        options: [
+          { key: "A", text: "DbSet<T>." },
+          { key: "B", text: "Model." },
+          { key: "C", text: "ProductController." },
+          { key: "D", text: "DbContext." }
+        ],
+        answer: "D"
+      },
+      {
+        id: 4,
+        type: "single",
+        question: "Trong DbContext, phần tử nào đại diện cho một bảng cụ thể trong cơ sở dữ liệu và cung cấp các API để thực hiện truy vấn và thao tác dữ liệu trên bảng đó?",
+        options: [
+          { key: "A", text: "DataContext." },
+          { key: "B", text: "DbSet." },
+          { key: "C", text: "DbQuery<T>." },
+          { key: "D", text: "DbConnection." }
+        ],
+        answer: "B"
+      },
+      {
+        id: 5,
+        type: "single",
+        question: "Để thêm một bản ghi mới vào bảng trong cơ sở dữ liệu sử dụng Entity Framework Core, phương thức nào sau đây của DbSet<T> thường được sử dụng?",
+        options: [
+          { key: "A", text: "Add()." },
+          { key: "B", text: "Remove()." },
+          { key: "C", text: "Find()." },
+          { key: "D", text: "Update()." }
+        ],
+        answer: "A"
+      },
+      {
+        id: 6,
+        type: "single",
+        question: "Entity Framework Core (EF Core) được coi là một \"Object-Relational Mapping (ORM)\" vì nó cho phép lập trình viên thao tác với cơ sở dữ liệu theo cách nào?",
+        options: [
+          { key: "A", text: "Chỉ viết các truy vấn SQL thuần một cách trực tiếp." },
+          { key: "B", text: "Thiết kế giao diện người dùng web tự động từ cơ sở dữ liệu [Không có trong nguồn]." },
+          { key: "C", text: "Sử dụng đối tượng C# để tương tác với dữ liệu, thay vì các lệnh SQL thủ công." },
+          { key: "D", text: "Tự động tạo code backend cho ứng dụng mà không cần bất kỳ sự can thiệp nào [Không có trong nguồn]." }
+        ],
+        answer: "C"
+      },
+      {
+        id: 7,
+        type: "single",
+        question: "Lợi ích chính của việc sử dụng Entity Framework Core so với việc viết SQL thủ công hoặc dùng ADO.NET truyền thống là gì?",
+        options: [
+          { key: "A", text: "Đảm bảo tốc độ thực thi truy vấn luôn nhanh hơn trong mọi trường hợp." },
+          { key: "B", text: "Hỗ trợ tất cả các loại cơ sở dữ liệu mà không cần bất kỳ cấu hình nào." },
+          { key: "C", text: "Tự động ánh xạ đối tượng C# vào các bảng cơ sở dữ liệu." },
+          { key: "D", text: "Cung cấp một giao diện đồ họa trực quan để quản lý dữ liệu." }
+        ],
+        answer: "C"
+      },
+      {
+        id: 8,
+        type: "single",
+        question: "Lớp DbContext trong Entity Framework Core đóng vai trò \"trung tâm\" và là \"cửa sổ\" để ứng dụng giao tiếp với cơ sở dữ liệu vì lý do nào sau đây?",
+        options: [
+          { key: "A", text: "Nó đại diện cho một phiên làm việc duy nhất với cơ sở dữ liệu, cho phép truy vấn và thao tác dữ liệu." },
+          { key: "B", text: "Nó chỉ chịu trách nhiệm định nghĩa các thuộc tính của một bản ghi dữ liệu." },
+          { key: "C", text: "Nó cung cấp các phương thức để xử lý logic nghiệp vụ phức tạp của ứng dụng." },
+          { key: "D", text: "Nó được dùng để mã hóa và giải mã dữ liệu trước khi lưu trữ." }
+        ],
+        answer: "A"
+      },
+      {
+        id: 9,
+        type: "single",
+        question: "Khi sử dụng mô hình Code First trong Entity Framework Core, quá trình nào sau đây mô tả chính xác kết quả sau khi bạn định nghĩa các lớp C# (model) và thực hiện các lệnh migration?",
+        options: [
+          { key: "A", text: "Ứng dụng sẽ tự động kết nối và khởi tạo một cơ sở dữ liệu ngẫu nhiên." },
+          { key: "B", text: "Cấu trúc cơ sở dữ liệu sẽ được tự động tạo hoặc cập nhật." },
+          { key: "C", text: "Một giao diện người dùng web sẽ được sinh ra dựa trên cấu trúc model." },
+          { key: "D", text: "Các lớp C# sẽ tự động bị xóa khỏi dự án sau khi cơ sở dữ liệu được tạo." }
+        ],
+        answer: "B"
+      },
+      {
+        id: 10,
+        type: "single",
+        question: "Tại sao lập trình viên cần gọi phương thức _context.SaveChanges() sau khi thực hiện các thao tác như _context.Products.Add(product) hay _context.Products.Remove(p)?",
+        options: [
+          { key: "A", text: "Để xác nhận các thay đổi được theo dõi và ghi lại vào CSDL." },
+          { key: "B", text: "Để kiểm tra tính hợp lệ của dữ liệu trước khi bất kỳ thay đổi nào xảy ra." },
+          { key: "C", text: "Để hiển thị thông báo thành công cho người dùng trên giao diện." },
+          { key: "D", text: "Để đồng bộ hóa dữ liệu với một máy chủ từ xa khác trong thời gian thực." }
+        ],
+        answer: "A"
+      },
+      {
+        id: 11,
+        type: "single",
+        question: "Trong quá trình quản lý cơ sở dữ liệu với Entity Framework Core, lệnh Add-Migration InitialCreate và Update-Database có vai trò khác biệt cơ bản nào?",
+        options: [
+          { key: "A", text: "Cả hai lệnh đều có cùng một mục đích là xóa toàn bộ dữ liệu trong cơ sở dữ liệu hiện có." },
+          { key: "B", text: "Add-Migration thực thi các thay đổi vào cơ sở dữ liệu, còn Update-Database tạo ra tập tin migration." },
+          { key: "C", text: "Add-Migration dùng để tạo cơ sở dữ liệu mới hoàn toàn, còn Update-Database để sửa lỗi." },
+          { key: "D", text: "Add-Migration tạo ra tệp tin mô tả các thay đổi cấu trúc cơ sở dữ liệu, trong khi Update-Database áp dụng các thay đổi đó vào cơ sở dữ liệu thực tế." }
+        ],
+        answer: "D"
+      },
+      {
+        id: 12,
+        type: "single",
+        question: "Việc sử dụng LINQ (Language Integrated Query) để truy vấn dữ liệu với Entity Framework Core mang lại lợi ích chính nào cho lập trình viên?",
+        options: [
+          { key: "A", text: "Chỉ cho phép truy vấn dữ liệu từ các tệp văn bản cục bộ." },
+          { key: "B", text: "Cho phép viết các truy vấn phức tạp bằng cú pháp C# quen thuộc, sau đó tự động dịch sang SQL tương ứng." },
+          { key: "C", text: "Bắt buộc lập trình viên phải tự viết các stored procedure cho mọi truy vấn." },
+          { key: "D", text: "Yêu cầu phải tải toàn bộ dữ liệu từ bảng về bộ nhớ trước khi thực hiện bất kỳ thao tác lọc nào." }
+        ],
+        answer: "B"
+      },
+      {
+        id: 13,
+        type: "single",
+        question: "Khi định nghĩa mối quan hệ một-nhiều (One-to-Many) giữa Category và Product bằng cách thêm CategoryId và Category vào lớp Product, Entity Framework Core sẽ tự động thực hiện hành động gì?",
+        options: [
+          { key: "A", text: "Bắt buộc phải cấu hình thủ công trong OnModelCreating để tạo khóa ngoại." },
+          { key: "B", text: "Bỏ qua mối quan hệ này vì không có thiết lập đặc biệt nào được cung cấp." },
+          { key: "C", text: "Tự động hiểu và tạo khóa ngoại (foreign key) CategoryId trong bảng Products." },
+          { key: "D", text: "Yêu cầu phải tạo thêm một bảng trung gian để kết nối hai thực thể này." }
+        ],
+        answer: "C"
+      },
+      {
+        id: 14,
+        type: "single",
+        question: "Việc sử dụng Dependency Injection (DI) để truyền DbContext vào controller trong ASP.NET Core MVC mang lại lợi ích đáng kể nào về kiến trúc phần mềm?",
+        options: [
+          { key: "A", text: "Giúp giảm thiểu số lượng dòng code phải viết trong mỗi controller." },
+          { key: "B", text: "Loại bỏ hoàn toàn sự cần thiết của DbContext trong quá trình phát triển ứng dụng." },
+          { key: "C", text: "Bắt buộc lập trình viên phải tự khởi tạo DbContext bằng từ khóa new mỗi khi cần." },
+          { key: "D", text: "Tăng tính mô-đun và khả năng kiểm thử của ứng dụng." }
+        ],
+        answer: "D"
+      },
+
+      // PHẦN II: CHỌN 3 ĐÁP ÁN ĐÚNG NHẤT (5 câu)
+      {
+        id: 15,
+        type: "multi3",
+        question: "Một lập trình viên đang cấu hình AppDbContext trong một ứng dụng ASP.NET Core MVC sử dụng Entity Framework Core. Anh ấy muốn hiểu rõ hơn về vai trò và cấu hình của DbContext. Những phát biểu nào sau đây là ĐÚNG về DbContext và cách nó được sử dụng?",
+        options: [
+          { key: "A", text: "Tham số DbContextOptions<AppDbContext> options được truyền vào constructor của AppDbContext thông qua Dependency Injection." },
+          { key: "B", text: "DbContext là lớp trung tâm trong Entity Framework Core, đại diện cho một phiên làm việc với cơ sở dữ liệu và cho phép truy vấn, thêm mới, sửa, xóa dữ liệu." },
+          { key: "C", text: "DbSet<T> bên trong DbContext đại diện cho một bảng trong cơ sở dữ liệu và cung cấp API để truy xuất dữ liệu từ bảng đó." },
+          { key: "D", text: "DbContextOptions chỉ bao gồm chuỗi kết nối đến database và loại database." }
+        ],
+        answers: ["A", "B", "C"]
+      },
+      {
+        id: 16,
+        type: "multi3",
+        question: "Khi làm việc với các thao tác CRUD và truy vấn dữ liệu trong Entity Framework Core, một lập trình viên cần thực hiện những hành động nào để quản lý dữ liệu hiệu quả?",
+        options: [
+          { key: "A", text: "Để thêm mới một bản ghi, sau khi gọi _context.Products.Add(product);, cần gọi _context.SaveChanges(); để lưu thay đổi vào cơ sở dữ liệu." },
+          { key: "B", text: "Để cập nhật một bản ghi, sau khi tìm thấy đối tượng, chỉ cần thay đổi thuộc tính của nó là đủ, không cần gọi _context.Products.Update(updated);" },
+          { key: "C", text: "Để lấy tất cả sản phẩm, chỉ cần gọi _context.Products.ToList(), Entity Framework Core sẽ tự động chuyển thành truy vấn SQL tương đương SELECT * FROM Products;" },
+          { key: "D", text: "Để xóa một bản ghi, cần tìm đối tượng muốn xóa, sau đó gọi _context.Products.Remove(p); và _context.SaveChanges();" }
+        ],
+        answers: ["A", "C", "D"]
+      },
+      {
+        id: 17,
+        type: "multi3",
+        question: "Để tạo và cập nhật cơ sở dữ liệu ban đầu cho một ứng dụng ASP.NET Core MVC sử dụng Entity Framework Core theo mô hình Code First, một lập trình viên cần thực hiện những bước nào sau đây?",
+        options: [
+          { key: "A", text: "Lệnh Add-Migration InitialCreate sẽ tạo ra một tệp migration có tên dạng Migrations/{timestamp}_InitialCreate.cs chứa mã lệnh để tạo cấu trúc cơ sở dữ liệu ban đầu dựa trên các mô hình đã định nghĩa." },
+          { key: "B", text: "Lệnh Update-Database sẽ thực thi phương thức Down trong tệp migration để cập nhật cơ sở dữ liệu." },
+          { key: "C", text: "Chạy lệnh dotnet ef migrations add InitialCreate (hoặc Add-Migration InitialCreate trong Package Manager Console) để sinh ra một thư mục Migrations chứa tệp migration." },
+          { key: "D", text: "Lệnh dotnet ef database update sẽ tạo bảng trong SQL Server dựa trên DbSet<Product> đã định nghĩa trong DbContext." }
+        ],
+        answers: ["A", "C", "D"]
+      },
+      {
+        id: 18,
+        type: "multi3",
+        question: "Một lập trình viên sử dụng chức năng tự động sinh code (Scaffolding) trong Visual Studio để tạo Controller và View cho mô hình Movie. Những phát biểu nào sau đây mô tả ĐÚNG về quá trình và kết quả của Scaffolding?",
+        options: [
+          { key: "A", text: "Để chức năng Scaffolding hoạt động, chương trình chỉ cần gói Microsoft.EntityFrameworkCore.SqlServer." },
+          { key: "B", text: "Scaffolding sẽ tạo ra một Controller mới (ví dụ: MoviesController.cs) và các tệp Razor view tương ứng cho các thao tác Create, Delete, Details, Edit, và Index." },
+          { key: "C", text: "Khi sử dụng \"MVC Controller with views, using Entity Framework\", lập trình viên cần chỉ định Model class (là file Movie.cs) và DbContext class (lớp kết nối cơ sở dữ liệu)." },
+          { key: "D", text: "Scaffolding sẽ cập nhật file Program.cs để đăng ký database context và thêm chuỗi kết nối cơ sở dữ liệu vào appsettings.json." }
+        ],
+        answers: ["B", "C", "D"]
+      },
+      {
+        id: 19,
+        type: "multi3",
+        question: "Một dự án đang thiết kế cơ sở dữ liệu sử dụng mô hình Code First với Entity Framework Core. Các lập trình viên cần định nghĩa các mối quan hệ giữa các thực thể. Những phát biểu nào sau đây thể hiện ĐÚNG cách định nghĩa quan hệ trong Entity Framework Core?",
+        options: [
+          { key: "A", text: "Entity Framework Core sẽ tự động tạo foreign key cho các mối quan hệ một-nhiều dựa trên các thuộc tính điều hướng (navigation properties) được định nghĩa." },
+          { key: "B", text: "Đối với quan hệ một-một (ví dụ: User và UserProfile), Entity Framework Core sẽ tự động hiểu mà không cần cấu hình thêm trong OnModelCreating." },
+          { key: "C", text: "Đối với quan hệ một-nhiều (ví dụ: Category có nhiều Product), trong lớp Category cần có List<Product> Products và trong lớp Product cần có int CategoryId và Category Category." },
+          { key: "D", text: "Đối với quan hệ nhiều-nhiều (ví dụ: Student và Course), từ Entity Framework Core 5+, không cần định nghĩa bảng trung gian nếu không có thêm cột nào đặc biệt trên bảng trung gian đó." }
+        ],
+        answers: ["A", "C", "D"]
+      },
+
+      // PHẦN III: ĐÚNG / SAI (6 câu, mỗi câu 4 ý)
+      {
+        id: 20,
+        type: "truefalse",
+        question: "Áp dụng Định nghĩa Model và DbContext",
+        items: [
+          {
+            id: "1",
+            text: "Bạn muốn truy cập và thao tác dữ liệu từ nhiều bảng khác nhau trong cơ sở dữ liệu (ví dụ: Products, Categories) trong cùng một phiên làm việc. Phát biểu: Lớp AppDbContext (kế thừa từ DbContext) đóng vai trò là \"cửa sổ\" trung tâm cho phép ứng dụng thực hiện các truy vấn và thay đổi trên tất cả các bảng đó.",
+            answer: true
+          },
+          {
+            id: "2",
+            text: "Trong một phương thức Create của controller, bạn muốn thêm một đối tượng Product mới vào cơ sở dữ liệu. Phát biểu: Sau khi gọi _context.Products.Add(product);, các thay đổi đã được ghi ngay lập tức vào cơ sở dữ liệu mà không cần bất kỳ lệnh nào khác.",
+            answer: false
+          },
+          {
+            id: "3",
+            text: "Bạn định nghĩa một lớp C# public class Customer { public int Id { get; set; } public string Name { get; set; } } trong mô hình Code First và khai báo public DbSet<Customer> Customers { get; set; } trong AppDbContext. Phát biểu: EF Core sẽ tự động tạo một bảng có tên Customers với các cột Id (khóa chính) và Name trong cơ sở dữ liệu.",
+            answer: true
+          },
+          {
+            id: "4",
+            text: "Bạn muốn DbContext của ứng dụng có thể kết nối đến một cơ sở dữ liệu SQL Server cụ thể, và chuỗi kết nối này được lưu trong appsettings.json. Phát biểu: Việc cấu hình options.UseSqlServer(builder.Configuration.GetConnectionString(\"DefaultConnection\")) trong Program.cs là cách để truyền thông tin chuỗi kết nối cho DbContext.",
+            answer: true
+          }
+        ]
+      },
+      {
+        id: 21,
+        type: "truefalse",
+        question: "Áp dụng Thao tác CRUD (Create, Read)",
+        items: [
+          {
+            id: "1",
+            text: "Một truy vấn _context.Products.Where(p => p.Price > 500) được sử dụng để lọc các sản phẩm. Phát biểu: Truy vấn này sẽ ngay lập tức tải tất cả các sản phẩm từ cơ sở dữ liệu vào bộ nhớ trước khi áp dụng điều kiện lọc.",
+            answer: false
+          },
+          {
+            id: "2",
+            text: "Bạn muốn lấy danh sách tất cả các sản phẩm hiện có trong bảng Products của cơ sở dữ liệu. Phát biểu: Phương thức _context.Products.ToList() sẽ thực hiện truy vấn và trả về tất cả các bản ghi sản phẩm.",
+            answer: true
+          },
+          {
+            id: "3",
+            text: "Bạn cần tìm một sản phẩm cụ thể dựa trên Id của nó để hiển thị thông tin chi tiết. Phát biểu: Phương thức _context.Products.Find(id) là cách hiệu quả để lấy một bản ghi duy nhất bằng khóa chính.",
+            answer: true
+          },
+          {
+            id: "4",
+            text: "Người dùng nhập thông tin cho một sản phẩm mới trên giao diện và bạn nhận được đối tượng product trong phương thức Create của controller. Phát biểu: Để lưu sản phẩm này vào cơ sở dữ liệu, bạn cần gọi _context.Products.Add(product) và sau đó _context.SaveChanges().",
+            answer: true
+          }
+        ]
+      },
+      {
+        id: 22,
+        type: "truefalse",
+        question: "Áp dụng Thao tác CRUD (Update, Delete)",
+        items: [
+          {
+            id: "1",
+            text: "Bạn muốn xóa một sản phẩm khỏi cơ sở dữ liệu dựa trên Id của nó. Phát biểu: Sau khi tìm được sản phẩm (var p = _context.Products.Find(id)), bạn có thể xóa nó bằng cách gọi _context.Products.Remove(p) và _context.SaveChanges().",
+            answer: true
+          },
+          {
+            id: "2",
+            text: "Người dùng đã chỉnh sửa thông tin của một sản phẩm updatedProduct và bạn nhận được đối tượng này trong phương thức Edit có [HttpPost]. Phát biểu: Để lưu các thay đổi này vào cơ sở dữ liệu, bạn cần gọi _context.Products.Update(updatedProduct) và sau đó _context.SaveChanges().",
+            answer: true
+          },
+          {
+            id: "3",
+            text: "Bạn muốn xóa một bản ghi sản phẩm nhưng không muốn EF Core thực hiện bất kỳ truy vấn SQL DELETE nào ngay lập tức mà muốn nó chờ đến khi bạn ra lệnh. Phát biểu: Gọi _context.Products.Delete(p) sẽ đánh dấu bản ghi đó để xóa nhưng chỉ thực hiện truy vấn DELETE thực sự khi _context.SaveChanges() được gọi.",
+            answer: false
+          },
+          {
+            id: "4",
+            text: "Bạn có một đối tượng updatedProduct đã được chỉnh sửa thông tin (ví dụ: giá) và cần lưu lại vào cơ sở dữ liệu. Phát biểu: Gọi _context.Products.Create(updatedProduct) và sau đó _context.SaveChanges() là cách đúng để cập nhật bản ghi này.",
+            answer: false
+          }
+        ]
+      },
+      {
+        id: 23,
+        type: "truefalse",
+        question: "Áp dụng Truy vấn nâng cao bằng LINQ",
+        items: [
+          {
+            id: "1",
+            text: "Bạn cần lấy tất cả các sản phẩm có giá lớn hơn 1000 và sắp xếp chúng theo giá giảm dần. Phát biểu: Truy vấn LINQ _context.Products.Where(p => p.Price > 1000).OrderByDescending(p => p.Price).ToList() sẽ thực hiện chính xác yêu cầu này.",
+            answer: true
+          },
+          {
+            id: "2",
+            text: "Một lập trình viên viết một truy vấn LINQ phức tạp để lọc và sắp xếp dữ liệu. Phát biểu: Entity Framework Core sẽ tự động dịch truy vấn LINQ này thành câu lệnh SQL tương ứng để thực thi trên cơ sở dữ liệu.",
+            answer: true
+          },
+          {
+            id: "3",
+            text: "Bạn muốn lấy danh sách tất cả các sản phẩm có giá chính xác bằng 7.99 từ bảng Movie. Phát biểu: Bạn có thể sử dụng LINQ để lọc theo điều kiện giá, ví dụ: _context.Movie.Where(m => m.Name == 7.99M).ToList().",
+            answer: false
+          },
+          {
+            id: "4",
+            text: "Bạn muốn lấy danh sách các sản phẩm và sắp xếp chúng theo tên theo thứ tự tăng dần. Phát biểu: Bạn có thể sử dụng _context.Products.OrderBy(p => p.Price).ToList() để đạt được yêu cầu này.",
+            answer: false
+          }
+        ]
+      },
+      {
+        id: 24,
+        type: "truefalse",
+        question: "Áp dụng Quan hệ giữa các thực thể",
+        items: [
+          {
+            id: "1",
+            text: "Bạn muốn thiết lập mối quan hệ nhiều-nhiều giữa Student và Course trong ứng dụng của mình sử dụng EF Core 5+. Phát biểu: Theo mặc định, bạn không cần phải tự định nghĩa một lớp model riêng cho bảng trung gian nếu bảng trung gian đó không có thêm các cột dữ liệu nào khác ngoài khóa ngoại.",
+            answer: true
+          },
+          {
+            id: "2",
+            text: "Bạn đang thiết kế mô hình dữ liệu cho các lớp Category và Product, trong đó một Category có thể chứa nhiều Product. Phát biểu: Để thiết lập mối quan hệ một-nhiều này trong mô hình Code First, bạn nên thêm thuộc tính public int CategoryId { get; set; } và public Category Category { get; set; } vào lớp Product.",
+            answer: true
+          },
+          {
+            id: "3",
+            text: "Bạn định nghĩa một thuộc tính kiểu List<Product> Products { get; set; } trong lớp Category và một thuộc tính Category Category { get; set; } trong lớp Product. Phát biểu: Entity Framework Core sẽ KHÔNG tự động tạo một khóa ngoại từ bảng Products đến bảng Categories dựa trên định nghĩa này.",
+            answer: false
+          },
+          {
+            id: "4",
+            text: "Bạn đang mô hình hóa mối quan hệ một-một giữa User và UserProfile (mỗi User có một UserProfile duy nhất). Phát biểu: Để EF Core hiểu được mối quan hệ một-một này, bạn bắt buộc phải cấu hình thêm bằng cách sử dụng các phương thức HasOne().WithOne() trong phương thức OnModelCreating của DbContext.",
+            answer: true
+          }
+        ]
+      },
+      {
+        id: 25,
+        type: "truefalse",
+        question: "Áp dụng Migration và Khởi tạo dữ liệu",
+        items: [
+          {
+            id: "1",
+            text: "Ứng dụng của bạn cần có một số dữ liệu ban đầu (ví dụ: các bộ phim mẫu) khi nó chạy lần đầu tiên. Phát biểu: Bạn có thể tạo một lớp SeedData với phương thức Initialize và gọi nó trong Program.cs để tự động thêm dữ liệu này vào cơ sở dữ liệu nếu nó chưa có.",
+            answer: true
+          },
+          {
+            id: "2",
+            text: "Bạn muốn đảm bảo rằng ứng dụng của bạn không cố gắng thêm dữ liệu mẫu vào cơ sở dữ liệu mỗi khi nó khởi động lại, nếu dữ liệu đã tồn tại. Phát biểu: Điều kiện if (context.Movie.Any()) { return; } trong phương thức SeedData.Initialize giúp kiểm tra và ngăn việc thêm dữ liệu trùng lặp.",
+            answer: true
+          },
+          {
+            id: "3",
+            text: "Bạn đã chạy lệnh dotnet ef migrations add InitialCreate và thấy một tệp migration được tạo ra trong thư mục Migrations. Phát biểu: Tệp migration này đã trực tiếp tạo các bảng trong cơ sở dữ liệu mà không cần bất kỳ lệnh bổ sung nào.",
+            answer: false
+          },
+          {
+            id: "4",
+            text: "Sau khi thêm một thuộc tính mới vào lớp Movie (ví dụ: Rating), bạn cần cập nhật cấu trúc cơ sở dữ liệu để có cột mới này. Phát biểu: Trình tự đúng để cập nhật cơ sở dữ liệu là chạy dotnet ef migrations add AddRatingToMovie và sau đó dotnet ef database update.",
+            answer: true
+          }
+        ]
+      },
+
+      // PHẦN IV: KÉO THẢ ĐIỀN TỪ (1 câu, 4 ý)
+      {
+        id: 26,
+        type: "dragdrop",
+        question: "Kéo thả đáp án đúng vào vị trí phù hợp",
+        words: [
+          "UpdateDatabase",
+          "Tự động",
+          "Database First",
+          "SaveChanges",
+          "DbContext",
+          "Thuần/thủ công",
+          "Code First"
+        ],
+        blanks: [
+          {
+            id: "1",
+            text: "Khi thực hiện thêm mới, cập nhật hoặc xóa dữ liệu, Entity Framework Core yêu cầu gọi phương thức ________ để lưu thay đổi vào cơ sở dữ liệu.",
+            answer: "SaveChanges"
+          },
+          {
+            id: "2",
+            text: "Lớp trung tâm trong Entity Framework Core, đại diện cho một phiên làm việc với cơ sở dữ liệu và cho phép truy vấn, thêm mới, sửa, xóa dữ liệu, là ________.",
+            answer: "DbContext"
+          },
+          {
+            id: "3",
+            text: "Entity Framework (EF) là một Object-Relational Mapping (ORM) cho phép lập trình viên thao tác với cơ sở dữ liệu thông qua đối tượng C# thay vì truy vấn SQL ________.",
+            answer: "Thuần/thủ công"
+          },
+          {
+            id: "4",
+            text: "Mô hình làm việc của Entity Framework Core mà bắt đầu từ các lớp C# để sinh ra cấu trúc cơ sở dữ liệu được gọi là ________.",
+            answer: "Code First"
+          }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       TRẠNG THÁI ỨNG DỤNG
+       ============================================================ */
+    const EXAM_DURATION_SECONDS = 25 * 60; // 25:00
+    const LETTERS = ["A", "B", "C", "D"];
+
+    let state = {
+      shuffleEnabled: false,
+      activeQuestions: [],
+      currentIndex: 0,
+      answers: {},       // questionId -> value
+      flagged: {},       // questionId -> boolean
+      submitted: false,
+      secondsLeft: EXAM_DURATION_SECONDS,
+      timerHandle: null,
+      selectedWord: null, // for click-to-place in dragdrop
+      limitNotice: ""
+    };
+
+    /* ============================================================
+       TIỆN ÍCH
+       ============================================================ */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, sec);
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function buildActiveQuestions(shouldShuffle) {
+      let list = QUESTIONS.map(q => {
+        if (q.type === "single" || q.type === "multi3") {
+          return {
+            ...q,
+            options: shouldShuffle ? shuffleArray(q.options) : q.options.slice()
+          };
+        }
+        if (q.type === "truefalse") {
+          return {
+            ...q,
+            items: shouldShuffle ? shuffleArray(q.items) : q.items.slice()
+          };
+        }
+        if (q.type === "dragdrop") {
+          return {
+            ...q,
+            words: shouldShuffle ? shuffleArray(q.words) : q.words.slice(),
+            blanks: shouldShuffle ? shuffleArray(q.blanks) : q.blanks.slice()
+          };
+        }
+        return { ...q };
+      });
+
+      if (shouldShuffle) {
+        list = shuffleArray(list);
+      }
+      return list;
+    }
+
+    /* ============================================================
+       CHẤM ĐIỂM & KIỂM TRA TRẠNG THÁI CÂU HỎI
+       ============================================================ */
+    function isQuestionAnswered(q) {
+      const ans = state.answers[q.id];
+      if (q.type === "single") {
+        return typeof ans === "string" && ans.length > 0;
+      }
+      if (q.type === "multi3") {
+        return Array.isArray(ans) && ans.length > 0;
+      }
+      if (q.type === "truefalse") {
+        if (!ans || typeof ans !== "object") return false;
+        return q.items.some(item => ans[item.id] === true || ans[item.id] === false);
+      }
+      if (q.type === "dragdrop") {
+        if (!ans || typeof ans !== "object") return false;
+        return q.blanks.some(b => typeof ans[b.id] === "string" && ans[b.id].length > 0);
+      }
+      return false;
+    }
+
+    function evaluateQuestion(q) {
+      const ans = state.answers[q.id];
+
+      if (q.type === "single") {
+        const isCorrect = ans === q.answer;
+        return { isCorrect, subCorrect: isCorrect ? 1 : 0, subTotal: 1 };
+      }
+
+      if (q.type === "multi3") {
+        const selected = Array.isArray(ans) ? ans : [];
+        const correctSet = new Set(q.answers);
+        let rightPicked = 0;
+        let wrongPicked = 0;
+        selected.forEach(k => {
+          if (correctSet.has(k)) rightPicked++;
+          else wrongPicked++;
+        });
+        const isCorrect = rightPicked === q.answers.length && wrongPicked === 0;
+        return { isCorrect, subCorrect: rightPicked, subTotal: q.answers.length, wrongPicked };
+      }
+
+      if (q.type === "truefalse") {
+        const userMap = ans && typeof ans === "object" ? ans : {};
+        let subCorrect = 0;
+        q.items.forEach(item => {
+          if (userMap[item.id] === item.answer) subCorrect++;
+        });
+        return {
+          isCorrect: subCorrect === q.items.length,
+          subCorrect,
+          subTotal: q.items.length
+        };
+      }
+
+      if (q.type === "dragdrop") {
+        const userMap = ans && typeof ans === "object" ? ans : {};
+        let subCorrect = 0;
+        q.blanks.forEach(b => {
+          if (userMap[b.id] === b.answer) subCorrect++;
+        });
+        return {
+          isCorrect: subCorrect === q.blanks.length,
+          subCorrect,
+          subTotal: q.blanks.length
+        };
+      }
+
+      return { isCorrect: false, subCorrect: 0, subTotal: 1 };
+    }
+
+    function computeOverallScore() {
+      let correctCount = 0;
+      state.activeQuestions.forEach(q => {
+        if (evaluateQuestion(q).isCorrect) correctCount++;
+      });
+      const total = state.activeQuestions.length;
+      const score10 = ((correctCount / total) * 10).toFixed(2);
+      return { correctCount, wrongCount: total - correctCount, total, score10 };
+    }
+
+    /* ============================================================
+       ĐỒNG HỒ ĐẾM NGƯỢC
+       ============================================================ */
+    function startTimer() {
+      stopTimer();
+      renderTimer();
+      state.timerHandle = setInterval(() => {
+        if (state.submitted) {
+          stopTimer();
+          return;
+        }
+        state.secondsLeft--;
+        renderTimer();
+        if (state.secondsLeft <= 0) {
+          stopTimer();
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerHandle) {
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+      }
+    }
+
+    function renderTimer() {
+      const box = document.getElementById("timerBox");
+      if (state.submitted) {
+        const { correctCount, total, score10 } = computeOverallScore();
+        box.className = "timer-box review-score";
+        box.textContent = `Điểm: ${score10}/10 (${correctCount}/${total} câu)`;
+      } else {
+        box.className = state.secondsLeft <= 120 ? "timer-box warning" : "timer-box";
+        box.textContent = formatTime(state.secondsLeft);
+      }
+    }
+
+    /* ============================================================
+       HIỂN THỊ CÂU HỎI HIỆN TẠI
+       ============================================================ */
+    function renderCurrentQuestion() {
+      const q = state.activeQuestions[state.currentIndex];
+      const container = document.getElementById("questionContainer");
+      const displayNum = state.currentIndex + 1;
+
+      // Update flag checkbox
+      const flagCb = document.getElementById("flagCheckbox");
+      const flagLabel = document.getElementById("flagLabel");
+      flagCb.checked = !!state.flagged[q.id];
+      flagLabel.classList.toggle("flagged", !!state.flagged[q.id]);
+
+      // Review badge in header
+      let reviewPillHtml = "";
+      if (state.submitted) {
+        const evalRes = evaluateQuestion(q);
+        if (q.type === "single") {
+          reviewPillHtml = evalRes.isCorrect
+            ? `<span class="review-status-pill correct">✓ Chính xác</span>`
+            : `<span class="review-status-pill incorrect">✗ Chưa đúng</span>`;
+        } else if (q.type === "multi3") {
+          reviewPillHtml = evalRes.isCorrect
+            ? `<span class="review-status-pill correct">✓ Đúng trọn vẹn (${evalRes.subCorrect}/${evalRes.subTotal} ý)</span>`
+            : `<span class="review-status-pill incorrect">✗ Đúng ${evalRes.subCorrect}/${evalRes.subTotal} ý đúng</span>`;
+        } else {
+          reviewPillHtml = evalRes.isCorrect
+            ? `<span class="review-status-pill correct">✓ Đúng trọn vẹn (${evalRes.subCorrect}/${evalRes.subTotal} ý)</span>`
+            : `<span class="review-status-pill incorrect">✗ Đúng ${evalRes.subCorrect}/${evalRes.subTotal} ý</span>`;
+        }
+      }
+
+      // Multi3 badge
+      let multiBadgeHtml = "";
+      if (q.type === "multi3") {
+        const pickedCount = Array.isArray(state.answers[q.id]) ? state.answers[q.id].length : 0;
+        multiBadgeHtml = `
+          <div class="info-badge">
+            <span>ⓘ Sinh viên chọn 3 phương án đúng nhất</span>
+            <span class="count-pill">Đã chọn ${pickedCount}/3</span>
+          </div>
+          ${state.limitNotice ? `<div class="limit-toast">${escapeHtml(state.limitNotice)}</div>` : ""}
+        `;
+      }
+
+      let bodyHtml = "";
+      if (q.type === "single") {
+        bodyHtml = renderSingleOptions(q);
+      } else if (q.type === "multi3") {
+        bodyHtml = renderMulti3Options(q);
+      } else if (q.type === "truefalse") {
+        bodyHtml = renderTrueFalse(q);
+      } else if (q.type === "dragdrop") {
+        bodyHtml = renderDragDrop(q);
+      }
+
+      container.innerHTML = `
+        <div class="question-header">
+          <div class="question-title-row">
+            <div class="question-text">
+              <span class="question-label">Câu ${displayNum}:</span>${escapeHtml(q.question)}
+            </div>
+            ${reviewPillHtml}
+          </div>
+          ${multiBadgeHtml}
+        </div>
+        ${bodyHtml}
+      `;
+
+      bindQuestionEvents(q);
+      renderFooterNav();
+    }
+
+    function renderSingleOptions(q) {
+      const selectedKey = state.answers[q.id];
+      const rows = q.options.map((opt, idx) => {
+        const letter = LETTERS[idx];
+        const isSelected = selectedKey === opt.key;
+        const isCorrectOpt = opt.key === q.answer;
+
+        let cls = "option-card";
+        let tag = "";
+        if (state.submitted) {
+          cls += " disabled";
+          if (isCorrectOpt && isSelected) {
+            cls += " review-correct";
+            tag = `<span class="review-tag">✓ Đúng</span>`;
+          } else if (isCorrectOpt && !isSelected) {
+            cls += " review-correct";
+            tag = `<span class="review-tag">✓ Đáp án đúng</span>`;
+          } else if (!isCorrectOpt && isSelected) {
+            cls += " review-wrong";
+            tag = `<span class="review-tag">✗ Bạn chọn</span>`;
+          }
+        } else if (isSelected) {
+          cls += " selected";
+        }
+
+        return `
+          <div class="option-row">
+            <div class="option-letter">${letter}</div>
+            <div class="${cls}" data-opt-key="${escapeHtml(opt.key)}">
+              <span class="custom-radio"></span>
+              <div class="option-content">${escapeHtml(opt.text)}</div>
+              ${tag}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `<div class="options-grid">${rows}</div>`;
+    }
+
+    function renderMulti3Options(q) {
+      const selectedArr = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+      const rows = q.options.map((opt, idx) => {
+        const letter = LETTERS[idx];
+        const isSelected = selectedArr.includes(opt.key);
+        const isCorrectOpt = q.answers.includes(opt.key);
+
+        let cls = "option-card";
+        let checkMark = isSelected ? "✓" : "";
+        let tag = "";
+
+        if (state.submitted) {
+          cls += " disabled";
+          if (isCorrectOpt && isSelected) {
+            cls += " review-correct";
+            checkMark = "✓";
+            tag = `<span class="review-tag">✓ Đúng</span>`;
+          } else if (isCorrectOpt && !isSelected) {
+            cls += " review-missed";
+            checkMark = "✓";
+            tag = `<span class="review-tag">✓ Thiếu đáp án này</span>`;
+          } else if (!isCorrectOpt && isSelected) {
+            cls += " review-wrong";
+            checkMark = "✗";
+            tag = `<span class="review-tag">✗ Chọn sai</span>`;
+          }
+        } else if (isSelected) {
+          cls += " selected";
+        }
+
+        return `
+          <div class="option-row">
+            <div class="option-letter">${letter}</div>
+            <div class="${cls}" data-opt-key="${escapeHtml(opt.key)}">
+              <span class="custom-checkbox">${checkMark}</span>
+              <div class="option-content">${escapeHtml(opt.text)}</div>
+              ${tag}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `<div class="options-grid">${rows}</div>`;
+    }
+
+    function renderTrueFalse(q) {
+      const userMap = (state.answers[q.id] && typeof state.answers[q.id] === "object")
+        ? state.answers[q.id]
+        : {};
+
+      const cards = q.items.map((item, idx) => {
+        const userVal = userMap[item.id]; // true, false, or undefined
+        let cardCls = "tf-card";
+        let trueBtnCls = "tf-btn";
+        let falseBtnCls = "tf-btn";
+        let noteHtml = "";
+
+        if (state.submitted) {
+          const isItemCorrect = userVal === item.answer;
+          cardCls += isItemCorrect ? " review-correct" : " review-wrong";
+
+          if (item.answer === true) {
+            trueBtnCls += " review-correct-btn";
+            if (userVal === false) falseBtnCls += " review-wrong-btn";
+          } else {
+            falseBtnCls += " review-correct-btn";
+            if (userVal === true) trueBtnCls += " review-wrong-btn";
+          }
+
+          if (isItemCorrect) {
+            noteHtml = `<div class="tf-review-note ok">✓ Chính xác</div>`;
+          } else if (userVal === undefined) {
+            noteHtml = `<div class="tf-review-note err">✗ Chưa trả lời — Đáp án đúng: ${item.answer ? "Đúng" : "Sai"}</div>`;
+          } else {
+            noteHtml = `<div class="tf-review-note err">✗ Bạn chọn ${userVal ? "Đúng" : "Sai"} — Đáp án đúng: ${item.answer ? "Đúng" : "Sai"}</div>`;
+          }
+        } else {
+          if (userVal === true) trueBtnCls += " active";
+          if (userVal === false) falseBtnCls += " active";
+        }
+
+        return `
+          <div class="${cardCls}">
+            <div class="tf-statement">
+              <span class="tf-num">${idx + 1})</span> ${escapeHtml(item.text)}
+            </div>
+            <div>
+              ${noteHtml}
+              <div class="tf-buttons" style="margin-top:${noteHtml ? "8px" : "0"}">
+                <button type="button" class="${trueBtnCls}" data-tf-id="${escapeHtml(item.id)}" data-tf-val="true" ${state.submitted ? "disabled" : ""}>
+                  <span class="tf-dot"></span>
+                  <span>Đúng</span>
+                </button>
+                <button type="button" class="${falseBtnCls}" data-tf-id="${escapeHtml(item.id)}" data-tf-val="false" ${state.submitted ? "disabled" : ""}>
+                  <span class="tf-dot"></span>
+                  <span>Sai</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `<div class="tf-grid">${cards}</div>`;
+    }
+
+    function renderDragDrop(q) {
+      const userMap = (state.answers[q.id] && typeof state.answers[q.id] === "object")
+        ? state.answers[q.id]
+        : {};
+      const usedWords = new Set(Object.values(userMap).filter(Boolean));
+
+      const chipsHtml = q.words.map(word => {
+        const isUsed = usedWords.has(word);
+        const isSelected = !state.submitted && state.selectedWord === word && !isUsed;
+        let cls = "word-chip";
+        if (isUsed) cls += " used";
+        if (isSelected) cls += " selected-chip";
+        if (state.submitted) cls += " disabled";
+
+        return `
+          <div
+            class="${cls}"
+            draggable="${!state.submitted && !isUsed}"
+            data-word="${escapeHtml(word)}"
+          >${escapeHtml(word)}</div>
+        `;
+      }).join("");
+
+      const rowsHtml = q.blanks.map((blank, idx) => {
+        const placed = userMap[blank.id] || "";
+        const promptFormatted = escapeHtml(blank.text).replace(
+          "________",
+          `<span class="dd-blank-highlight">${placed ? escapeHtml(placed) : "________"}</span>`
+        );
+
+        let dzCls = "dd-dropzone";
+        let dzInner = "";
+
+        if (state.submitted) {
+          dzCls += " disabled";
+          const isCorrect = placed === blank.answer;
+          if (isCorrect) {
+            dzCls += " review-correct";
+            dzInner = `<span class="dd-filled-text">✓ ${escapeHtml(placed)}</span>`;
+          } else {
+            dzCls += " review-wrong";
+            dzInner = `
+              <span class="dd-filled-text">✗ ${placed ? escapeHtml(placed) : "(Chưa điền)"}</span>
+              <span class="dd-correct-hint">Đáp án đúng: ${escapeHtml(blank.answer)}</span>
+            `;
+          }
+        } else if (placed) {
+          dzCls += " filled";
+          dzInner = `
+            <span class="dd-filled-text">${escapeHtml(placed)}</span>
+            <button type="button" class="dd-remove-btn" data-remove-blank="${escapeHtml(blank.id)}" title="Gỡ đáp án">&times;</button>
+          `;
+        } else {
+          dzInner = `<span class="dd-placeholder">${state.selectedWord ? "Bấm vào đây để thả từ đã chọn" : "Kéo thả hoặc chọn từ vào đây"}</span>`;
+        }
+
+        return `
+          <div class="dd-row">
+            <div class="dd-prompt-box">
+              <div><strong style="color:#0d47a1; margin-right:6px;">${idx + 1})</strong>${promptFormatted}</div>
+            </div>
+            <div class="${dzCls}" data-blank-id="${escapeHtml(blank.id)}">
+              ${dzInner}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="dd-instructions">
+          ${state.submitted
+            ? "Đối chiếu đáp án bạn đã điền với đáp án chuẩn bên dưới:"
+            : "Kéo thả thẻ từ khóa vào ô trống bên phải, hoặc bấm chọn 1 thẻ từ khóa rồi bấm vào ô trống để điền."}
+        </div>
+        <div class="word-bank">${chipsHtml}</div>
+        <div class="dd-rows">${rowsHtml}</div>
+      `;
+    }
+
+    function bindQuestionEvents(q) {
+      if (state.submitted) return;
+      const container = document.getElementById("questionContainer");
+
+      if (q.type === "single") {
+        container.querySelectorAll(".option-card").forEach(card => {
+          card.addEventListener("click", () => {
+            state.answers[q.id] = card.dataset.optKey;
+            renderCurrentQuestion();
+          });
+        });
+      }
+
+      if (q.type === "multi3") {
+        container.querySelectorAll(".option-card").forEach(card => {
+          card.addEventListener("click", () => {
+            const key = card.dataset.optKey;
+            const current = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : [];
+            const idx = current.indexOf(key);
+            state.limitNotice = "";
+
+            if (idx >= 0) {
+              current.splice(idx, 1);
+            } else {
+              if (current.length >= 3) {
+                state.limitNotice = "Bạn chỉ được chọn tối đa 3 phương án. Hãy bỏ chọn 1 phương án trước khi chọn phương án khác.";
+                renderCurrentQuestion();
+                return;
+              }
+              current.push(key);
+            }
+            state.answers[q.id] = current;
+            renderCurrentQuestion();
+          });
+        });
+      }
+
+      if (q.type === "truefalse") {
+        container.querySelectorAll(".tf-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const itemId = btn.dataset.tfId;
+            const val = btn.dataset.tfVal === "true";
+            if (!state.answers[q.id] || typeof state.answers[q.id] !== "object") {
+              state.answers[q.id] = {};
+            }
+            state.answers[q.id][itemId] = val;
+            renderCurrentQuestion();
+          });
+        });
+      }
+
+      if (q.type === "dragdrop") {
+        // Click or drag word chips
+        container.querySelectorAll(".word-chip:not(.used)").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const word = chip.dataset.word;
+            state.selectedWord = state.selectedWord === word ? null : word;
+            renderCurrentQuestion();
+          });
+
+          chip.addEventListener("dragstart", e => {
+            e.dataTransfer.setData("text/plain", chip.dataset.word);
+            e.dataTransfer.effectAllowed = "move";
+          });
+        });
+
+        // Dropzones
+        container.querySelectorAll(".dd-dropzone").forEach(dz => {
+          const blankId = dz.dataset.blankId;
+
+          dz.addEventListener("dragover", e => {
+            e.preventDefault();
+            dz.classList.add("drag-over");
+          });
+
+          dz.addEventListener("dragleave", () => {
+            dz.classList.remove("drag-over");
+          });
+
+          dz.addEventListener("drop", e => {
+            e.preventDefault();
+            dz.classList.remove("drag-over");
+            const word = e.dataTransfer.getData("text/plain");
+            if (!word) return;
+            assignDragWord(q.id, blankId, word);
+          });
+
+          dz.addEventListener("click", e => {
+            if (e.target.closest(".dd-remove-btn")) return;
+            if (state.selectedWord) {
+              assignDragWord(q.id, blankId, state.selectedWord);
+            }
+          });
+        });
+
+        // Remove buttons
+        container.querySelectorAll(".dd-remove-btn").forEach(btn => {
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            const blankId = btn.dataset.removeBlank;
+            if (state.answers[q.id]) {
+              delete state.answers[q.id][blankId];
+            }
+            renderCurrentQuestion();
+          });
+        });
+      }
+    }
+
+    function assignDragWord(qId, blankId, word) {
+      if (!state.answers[qId] || typeof state.answers[qId] !== "object") {
+        state.answers[qId] = {};
+      }
+      // Ensure word isn't duplicated in another blank
+      Object.keys(state.answers[qId]).forEach(k => {
+        if (state.answers[qId][k] === word) {
+          delete state.answers[qId][k];
+        }
+      });
+      state.answers[qId][blankId] = word;
+      state.selectedWord = null;
+      renderCurrentQuestion();
+    }
+
+    /* ============================================================
+       THANH ĐIỀU HƯỚNG DƯỚI CÙNG & POPUP DANH SÁCH 26 CÂU
+       ============================================================ */
+    function getDotClass(q, idx) {
+      let cls = "q-dot";
+      if (idx === state.currentIndex) cls += " current";
+      if (state.flagged[q.id]) cls += " flagged";
+
+      if (state.submitted) {
+        cls += evaluateQuestion(q).isCorrect ? " review-correct" : " review-wrong";
+      } else if (isQuestionAnswered(q)) {
+        cls += " answered";
+      }
+      return cls;
+    }
+
+    function renderFooterNav() {
+      const dotsWrap = document.getElementById("pageDots");
+      const total = state.activeQuestions.length;
+
+      // Show a sliding window of 7 nearby questions
+      const windowSize = 7;
+      let start = Math.max(0, state.currentIndex - Math.floor(windowSize / 2));
+      let end = start + windowSize - 1;
+      if (end >= total) {
+        end = total - 1;
+        start = Math.max(0, end - windowSize + 1);
+      }
+
+      let html = "";
+      for (let i = start; i <= end; i++) {
+        const q = state.activeQuestions[i];
+        html += `<button type="button" class="${getDotClass(q, i)}" data-jump="${i}">${i + 1}</button>`;
+      }
+      dotsWrap.innerHTML = html;
+
+      dotsWrap.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          goToQuestion(Number(btn.dataset.jump));
+        });
+      });
+
+      document.getElementById("btnPrev").disabled = state.currentIndex === 0;
+      document.getElementById("btnNext").disabled = state.currentIndex === total - 1;
+    }
+
+    function renderNavModal() {
+      const grid = document.getElementById("navGrid");
+      grid.innerHTML = state.activeQuestions.map((q, i) => `
+        <button type="button" class="${getDotClass(q, i)}" data-modal-jump="${i}">${i + 1}</button>
+      `).join("");
+
+      grid.querySelectorAll("[data-modal-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          goToQuestion(Number(btn.dataset.modalJump));
+          closeModal("navModal");
+        });
+      });
+
+      const legend = document.getElementById("navLegend");
+      if (state.submitted) {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch sw-current"></span> Câu đang xem</span>
+          <span class="legend-item"><span class="legend-swatch sw-correct"></span> Làm đúng</span>
+          <span class="legend-item"><span class="legend-swatch sw-wrong"></span> Làm sai / chưa đủ ý</span>
+          <span class="legend-item"><span class="legend-swatch sw-flagged"></span> Đã đánh dấu xem lại</span>
+        `;
+      } else {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch sw-current"></span> Câu hiện tại</span>
+          <span class="legend-item"><span class="legend-swatch sw-answered"></span> Đã trả lời</span>
+          <span class="legend-item"><span class="legend-swatch sw-unanswered"></span> Chưa trả lời</span>
+          <span class="legend-item"><span class="legend-swatch sw-flagged"></span> Đánh dấu xem lại</span>
+        `;
+      }
+    }
+
+    function goToQuestion(idx) {
+      if (idx < 0 || idx >= state.activeQuestions.length) return;
+      state.currentIndex = idx;
+      state.selectedWord = null;
+      state.limitNotice = "";
+      renderCurrentQuestion();
+    }
+
+    /* ============================================================
+       NỘP BÀI, XEM KẾT QUẢ & LÀM LẠI
+       ============================================================ */
+    function openSubmitConfirm() {
+      if (state.submitted) {
+        resetExam(false);
+        return;
+      }
+
+      let answered = 0;
+      let flaggedCount = 0;
+      state.activeQuestions.forEach(q => {
+        if (isQuestionAnswered(q)) answered++;
+        if (state.flagged[q.id]) flaggedCount++;
+      });
+      const unanswered = state.activeQuestions.length - answered;
+
+      document.getElementById("confirmAnswered").textContent = answered;
+      document.getElementById("confirmUnanswered").textContent = unanswered;
+      document.getElementById("confirmFlagged").textContent = flaggedCount;
+      document.getElementById("confirmWarning").textContent =
+        unanswered > 0
+          ? `Lưu ý: Bạn vẫn còn ${unanswered} câu chưa trả lời.`
+          : "Tuyệt vời! Bạn đã trả lời tất cả 26 câu hỏi.";
+
+      openModal("confirmModal");
+    }
+
+    function submitExam(isAutoTimeout = false) {
+      closeModal("confirmModal");
+      state.submitted = true;
+      state.selectedWord = null;
+      state.limitNotice = "";
+      stopTimer();
+
+      const { correctCount, wrongCount, total, score10 } = computeOverallScore();
+      const timeUsed = EXAM_DURATION_SECONDS - Math.max(0, state.secondsLeft);
+
+      document.getElementById("resultScore10").textContent = `${score10} / 10`;
+      document.getElementById("resultScoreRaw").textContent =
+        (isAutoTimeout ? "Hết thời gian làm bài! " : "") + `Đúng ${correctCount} / ${total} câu`;
+      document.getElementById("resultCorrect").textContent = correctCount;
+      document.getElementById("resultWrong").textContent = wrongCount;
+      document.getElementById("resultTimeUsed").textContent = formatTime(timeUsed);
+
+      // Update header buttons for review mode
+      document.getElementById("btnSubmitText").textContent = "LÀM LẠI BÀI THI";
+      document.getElementById("btnViewSummary").style.display = "inline-flex";
+
+      renderTimer();
+      renderCurrentQuestion();
+      openModal("resultModal");
+    }
+
+    function resetExam(askConfirm = true) {
+      if (askConfirm && !state.submitted) {
+        const hasAnyAnswer = state.activeQuestions.some(isQuestionAnswered);
+        if (hasAnyAnswer && !window.confirm("Bạn có chắc muốn xóa toàn bộ đáp án hiện tại và làm lại từ đầu?")) {
+          return;
+        }
+      }
+
+      stopTimer();
+      state.activeQuestions = buildActiveQuestions(state.shuffleEnabled);
+      state.currentIndex = 0;
+      state.answers = {};
+      state.flagged = {};
+      state.submitted = false;
+      state.secondsLeft = EXAM_DURATION_SECONDS;
+      state.selectedWord = null;
+      state.limitNotice = "";
+
+      document.getElementById("btnSubmitText").textContent = "NỘP BÀI";
+      document.getElementById("btnViewSummary").style.display = "none";
+
+      closeModal("resultModal");
+      closeModal("confirmModal");
+      closeModal("navModal");
+
+      renderCurrentQuestion();
+      startTimer();
+    }
+
+    function toggleShuffle() {
+      const hasAnyAnswer = !state.submitted && state.activeQuestions.some(isQuestionAnswered);
+      if (hasAnyAnswer) {
+        const ok = window.confirm("Thay đổi chế độ trộn sẽ bắt đầu lại bài làm mới. Bạn có muốn tiếp tục?");
+        if (!ok) return;
+      }
+      state.shuffleEnabled = !state.shuffleEnabled;
+      document.getElementById("btnShuffle").classList.toggle("active", state.shuffleEnabled);
+      resetExam(false);
+    }
+
+    /* ============================================================
+       MODAL HELPERS & KHỞI TẠO SỰ KIỆN
+       ============================================================ */
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function initApp() {
+      state.activeQuestions = buildActiveQuestions(false);
+
+      // Header events
+      document.getElementById("btnSubmit").addEventListener("click", openSubmitConfirm);
+      document.getElementById("btnViewSummary").addEventListener("click", () => openModal("resultModal"));
+
+      document.getElementById("flagCheckbox").addEventListener("change", e => {
+        const q = state.activeQuestions[state.currentIndex];
+        state.flagged[q.id] = e.target.checked;
+        document.getElementById("flagLabel").classList.toggle("flagged", e.target.checked);
+        renderFooterNav();
+      });
+
+      // Footer events
+      document.getElementById("btnMenu").addEventListener("click", () => {
+        renderNavModal();
+        openModal("navModal");
+      });
+      document.getElementById("btnPrev").addEventListener("click", () => goToQuestion(state.currentIndex - 1));
+      document.getElementById("btnNext").addEventListener("click", () => goToQuestion(state.currentIndex + 1));
+      document.getElementById("btnShuffle").addEventListener("click", toggleShuffle);
+      document.getElementById("btnReset").addEventListener("click", () => resetExam(true));
+
+      // Modal events
+      document.getElementById("btnConfirmSubmit").addEventListener("click", () => submitExam(false));
+      document.getElementById("btnResultReview").addEventListener("click", () => closeModal("resultModal"));
+      document.getElementById("btnResultRetry").addEventListener("click", () => resetExam(false));
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", e => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      // Keyboard navigation (Left / Right arrows when no modal is open)
+      document.addEventListener("keydown", e => {
+        const anyModalOpen = document.querySelector(".modal-backdrop.open");
+        if (anyModalOpen) {
+          if (e.key === "Escape") anyModalOpen.classList.remove("open");
+          return;
+        }
+        if (e.key === "ArrowLeft") goToQuestion(state.currentIndex - 1);
+        if (e.key === "ArrowRight") goToQuestion(state.currentIndex + 1);
+      });
+
+      renderCurrentQuestion();
+      startTimer();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
